@@ -31,6 +31,12 @@ namespace Pilotis
             int it = Array.IndexOf(args, "--taille");
             if (it >= 0 && it + 1 < args.Length) { var t = args[it + 1].Split('x'); CaptureW = double.Parse(t[0]); CaptureH = double.Parse(t[1]); }
 
+            if (args.Contains("--test-maj"))
+            {
+                var rel = Updater.Check();
+                Console.WriteLine(rel == null ? "aucune version publiée" : rel.Version + " | " + rel.ExeUrl + " | " + rel.Sha256 + " | " + rel.Notes + " | actuelle " + Updater.CurrentText + " | plus récente : " + (rel.Version.CompareTo(Updater.Current) > 0));
+                return 0;
+            }
             int ia = Array.IndexOf(args, "--test-amd");
             if (ia >= 0)
             {

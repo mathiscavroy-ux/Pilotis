@@ -9,7 +9,7 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Assets/pilotis.ico</ApplicationIcon>
     <AvaloniaUseCompiledBindingsByDefault>false</AvaloniaUseCompiledBindingsByDefault>
-    <Version>2.2.0</Version>
+    <Version>2.2.1</Version>
     <Product>Pilotis</Product>
     <SatelliteResourceLanguages>fr</SatelliteResourceLanguages>
     <NoWarn>CA1416;SYSLIB0014;SYSLIB0057;CS8632</NoWarn>

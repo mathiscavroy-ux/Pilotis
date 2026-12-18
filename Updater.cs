@@ -15,7 +15,7 @@ namespace Pilotis
         public const string Repo = "mathiscavroy-ux/Pilotis";
         const string Agent = "Pilotis-Updater";
 
-        public class Release { public Version Version; public string Tag, ExeUrl, ShaUrl, Notes; }
+        public class Release { public Version Version; public string Tag, ExeUrl, Sha256, Notes; }
 
         public static Version Current
         {
@@ -27,11 +27,14 @@ namespace Pilotis
         static string NewPath { get { return Path.Combine(Path.GetDirectoryName(ExePath), "Pilotis.nouveau.exe"); } }
         static string OldPath { get { return Path.Combine(Path.GetDirectoryName(ExePath), "Pilotis.ancien.exe"); } }
 
+        // Les versions sont publiées dans la branche « dist » du dépôt : version.json (numéro, empreinte, notes) et Pilotis.exe.
+        const string Base = "https://raw.githubusercontent.com/" + Repo + "/dist/";
+
         /// <summary>Dernière version publiée, ou null s'il n'y en a pas encore.</summary>
         public static Release Check()
         {
-            var req = (HttpWebRequest)WebRequest.Create("https://api.github.com/repos/" + Repo + "/releases/latest");
-            req.UserAgent = Agent; req.Accept = "application/vnd.github+json"; req.Timeout = 15000;
+            var req = Get(Base + "version.json?t=" + DateTime.UtcNow.Ticks); // le paramètre évite une réponse gardée en cache
+            req.Timeout = 15000;
             string json;
             try
             {
@@ -47,19 +50,12 @@ namespace Pilotis
             using (var doc = JsonDocument.Parse(json))
             {
                 var root = doc.RootElement;
-                var r = new Release { Tag = root.GetProperty("tag_name").GetString() ?? "" };
-                JsonElement body;
-                r.Notes = root.TryGetProperty("body", out body) && body.ValueKind == JsonValueKind.String ? body.GetString() : "";
-                if (!Version.TryParse(r.Tag.TrimStart('v', 'V'), out r.Version)) return null;
-                string prefix = "https://github.com/" + Repo + "/releases/download/";
-                foreach (var a in root.GetProperty("assets").EnumerateArray())
-                {
-                    string name = a.GetProperty("name").GetString() ?? "", url = a.GetProperty("browser_download_url").GetString() ?? "";
-                    if (!url.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)) continue;
-                    if (name.Equals("Pilotis.exe", StringComparison.OrdinalIgnoreCase)) r.ExeUrl = url;
-                    if (name.Equals("Pilotis.exe.sha256", StringComparison.OrdinalIgnoreCase)) r.ShaUrl = url;
-                }
-                return r.ExeUrl == null ? null : r;
+                var r = new Release { Tag = root.GetProperty("version").GetString() ?? "", ExeUrl = Base + "Pilotis.exe" };
+                JsonElement e;
+                r.Notes = root.TryGetProperty("notes", out e) && e.ValueKind == JsonValueKind.String ? e.GetString() : "";
+                r.Sha256 = root.TryGetProperty("sha256", out e) && e.ValueKind == JsonValueKind.String ? e.GetString().Trim().ToLowerInvariant() : "";
+                if (!Version.TryParse(r.Tag.TrimStart('v', 'V'), out r.Version) || r.Sha256.Length != 64) return null;
+                return r;
             }
         }
 
@@ -91,16 +87,10 @@ namespace Pilotis
             {
                 if (info.Length < 5 * 1024 * 1024 || f.ReadByte() != 'M' || f.ReadByte() != 'Z') { f.Close(); File.Delete(file); throw new InvalidOperationException("Le fichier reçu n'est pas le programme attendu."); }
             }
-            if (r.ShaUrl != null)
-            {
-                string attendu;
-                using (var resp = Get(r.ShaUrl).GetResponse())
-                using (var sr = new StreamReader(resp.GetResponseStream())) attendu = (sr.ReadToEnd().Trim().Split(' ', '\t', '\n', '\r').FirstOrDefault() ?? "").ToLowerInvariant();
-                string obtenu;
-                using (var sha = SHA256.Create())
-                using (var f = File.OpenRead(file)) obtenu = BitConverter.ToString(sha.ComputeHash(f)).Replace("-", "").ToLowerInvariant();
-                if (attendu.Length != 64 || attendu != obtenu) { File.Delete(file); throw new InvalidOperationException("L'empreinte du fichier téléchargé ne correspond pas à celle publiée."); }
-            }
+            string obtenu;
+            using (var sha = SHA256.Create())
+            using (var f = File.OpenRead(file)) obtenu = BitConverter.ToString(sha.ComputeHash(f)).Replace("-", "").ToLowerInvariant();
+            if (obtenu != r.Sha256) { File.Delete(file); throw new InvalidOperationException("L'empreinte du fichier téléchargé ne correspond pas à celle publiée."); }
             Log.Write("Nouvelle version de Pilotis téléchargée : " + r.Tag);
         }
 

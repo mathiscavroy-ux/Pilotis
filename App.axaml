@@ -1,0 +1,281 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Pilotis.App"
+             RequestedThemeVariant="Dark">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceInclude Source="avares://Pilotis/Icons.axaml"/>
+            </ResourceDictionary.MergedDictionaries>
+
+            <!-- Cockpit de nuit : bleu encre, braise pour l'action, menthe quand tout va bien -->
+            <SolidColorBrush x:Key="Nuit" Color="#0B0F1A"/>
+            <SolidColorBrush x:Key="Coque" Color="#0E1322"/>
+            <SolidColorBrush x:Key="Panneau" Color="#141B2D"/>
+            <SolidColorBrush x:Key="Panneau2" Color="#1C2440"/>
+            <SolidColorBrush x:Key="Trait" Color="#232C48"/>
+            <SolidColorBrush x:Key="Texte" Color="#F1F4FB"/>
+            <SolidColorBrush x:Key="Doux" Color="#9AA6C8"/>
+            <SolidColorBrush x:Key="Faible" Color="#66719A"/>
+            <SolidColorBrush x:Key="Menthe" Color="#3EE0A1"/>
+            <SolidColorBrush x:Key="Corail" Color="#FF5D6C"/>
+            <SolidColorBrush x:Key="Encre" Color="#0B0F1A"/>
+
+            <!-- Accent : remplacé à chaud quand on change de couleur dans les réglages -->
+            <SolidColorBrush x:Key="AccentBrush" Color="#FFB02E"/>
+            <SolidColorBrush x:Key="AccentFond" Color="#26FFB02E"/>
+            <LinearGradientBrush x:Key="AccentGradient" StartPoint="0%,0%" EndPoint="100%,100%">
+                <GradientStop Color="#FFB02E" Offset="0"/>
+                <GradientStop Color="#FF6A3D" Offset="1"/>
+            </LinearGradientBrush>
+            <RadialGradientBrush x:Key="Halo" Center="78%,-10%" GradientOrigin="78%,-10%" RadiusX="62%" RadiusY="80%">
+                <GradientStop Color="#2EFF8A3D" Offset="0"/>
+                <GradientStop Color="#00FF8A3D" Offset="1"/>
+            </RadialGradientBrush>
+
+            <Color x:Key="SystemAccentColor">#FFB02E</Color>
+            <Color x:Key="SystemAccentColorLight1">#FFB02E</Color>
+            <Color x:Key="SystemAccentColorLight2">#FFB02E</Color>
+            <Color x:Key="SystemAccentColorLight3">#FFC56A</Color>
+            <Color x:Key="SystemAccentColorDark1">#F09A1A</Color>
+            <Color x:Key="SystemAccentColorDark2">#D98510</Color>
+            <Color x:Key="SystemAccentColorDark3">#B86E08</Color>
+
+            <FontFamily x:Key="Corps">avares://Pilotis/Assets/Fonts#Barlow</FontFamily>
+            <FontFamily x:Key="Titre">avares://Pilotis/Assets/Fonts#Barlow Semi Condensed</FontFamily>
+        </ResourceDictionary>
+    </Application.Resources>
+
+    <Application.Styles>
+        <FluentTheme/>
+
+        <Style Selector="Window">
+            <Setter Property="FontFamily" Value="{StaticResource Corps}"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Foreground" Value="{StaticResource Texte}"/>
+        </Style>
+
+        <!-- Textes -->
+        <Style Selector="TextBlock.h1">
+            <Setter Property="FontFamily" Value="{StaticResource Titre}"/>
+            <Setter Property="FontSize" Value="32"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+        <Style Selector="TextBlock.h2">
+            <Setter Property="FontFamily" Value="{StaticResource Titre}"/>
+            <Setter Property="FontSize" Value="19"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+        <Style Selector="TextBlock.h3">
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+        <Style Selector="TextBlock.doux">
+            <Setter Property="Foreground" Value="{StaticResource Doux}"/>
+        </Style>
+        <Style Selector="TextBlock.petit">
+            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="Foreground" Value="{StaticResource Doux}"/>
+        </Style>
+
+        <Style Selector="Border.carte">
+            <Setter Property="Background" Value="{StaticResource Panneau}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource Trait}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="16"/>
+        </Style>
+        <Style Selector="Border.tuile">
+            <Setter Property="Width" Value="40"/>
+            <Setter Property="Height" Value="40"/>
+            <Setter Property="CornerRadius" Value="11"/>
+            <Setter Property="Background" Value="{StaticResource Panneau2}"/>
+        </Style>
+
+        <!-- Boutons -->
+        <Style Selector="Button.primaire, Button.second, Button.icone">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FontFamily" Value="{StaticResource Corps}"/>
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <ContentPresenter Name="cp"
+                                      Background="{TemplateBinding Background}"
+                                      BorderBrush="{TemplateBinding BorderBrush}"
+                                      BorderThickness="{TemplateBinding BorderThickness}"
+                                      CornerRadius="{TemplateBinding CornerRadius}"
+                                      Padding="{TemplateBinding Padding}"
+                                      Foreground="{TemplateBinding Foreground}"
+                                      Content="{TemplateBinding Content}"
+                                      ContentTemplate="{TemplateBinding ContentTemplate}"
+                                      HorizontalContentAlignment="Center"
+                                      VerticalContentAlignment="Center"/>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+
+        <Style Selector="Button.primaire">
+            <Setter Property="Background" Value="{DynamicResource AccentGradient}"/>
+            <Setter Property="Foreground" Value="{StaticResource Encre}"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="Height" Value="44"/>
+            <Setter Property="Padding" Value="22,0"/>
+            <Setter Property="CornerRadius" Value="12"/>
+            <Setter Property="BorderThickness" Value="0"/>
+        </Style>
+        <Style Selector="Button.primaire:pointerover">
+            <Setter Property="Opacity" Value="0.9"/>
+        </Style>
+        <Style Selector="Button.primaire:pressed">
+            <Setter Property="Opacity" Value="0.78"/>
+        </Style>
+        <Style Selector="Button.primaire:disabled">
+            <Setter Property="Background" Value="{StaticResource Panneau2}"/>
+            <Setter Property="Foreground" Value="{StaticResource Faible}"/>
+        </Style>
+
+        <Style Selector="Button.second">
+            <Setter Property="Background" Value="{StaticResource Panneau2}"/>
+            <Setter Property="Foreground" Value="{StaticResource Texte}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource Trait}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="FontWeight" Value="Medium"/>
+            <Setter Property="Height" Value="40"/>
+            <Setter Property="Padding" Value="16,0"/>
+            <Setter Property="CornerRadius" Value="11"/>
+        </Style>
+        <Style Selector="Button.second:pointerover">
+            <Setter Property="Background" Value="#263156"/>
+            <Setter Property="BorderBrush" Value="#3A4675"/>
+        </Style>
+        <Style Selector="Button.second:pressed">
+            <Setter Property="Background" Value="{StaticResource Trait}"/>
+        </Style>
+        <Style Selector="Button.second:disabled">
+            <Setter Property="Foreground" Value="{StaticResource Faible}"/>
+            <Setter Property="Opacity" Value="0.6"/>
+        </Style>
+        <Style Selector="Button.second.danger">
+            <Setter Property="Foreground" Value="{StaticResource Corail}"/>
+        </Style>
+
+        <Style Selector="Button.icone">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{StaticResource Doux}"/>
+            <Setter Property="Width" Value="34"/>
+            <Setter Property="Height" Value="34"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="CornerRadius" Value="9"/>
+            <Setter Property="BorderThickness" Value="0"/>
+        </Style>
+        <Style Selector="Button.icone:pointerover">
+            <Setter Property="Background" Value="{StaticResource Panneau2}"/>
+            <Setter Property="Foreground" Value="{StaticResource Texte}"/>
+        </Style>
+
+        <!-- Menu latéral -->
+        <Style Selector="RadioButton.nav">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Foreground" Value="{StaticResource Doux}"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="FontWeight" Value="Medium"/>
+            <Setter Property="Height" Value="44"/>
+            <Setter Property="Margin" Value="0,0,0,4"/>
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Panel>
+                        <Border Name="fond" Background="{TemplateBinding Background}" CornerRadius="11"/>
+                        <Border Name="barre" Width="3" Height="20" CornerRadius="2" HorizontalAlignment="Left" Background="{DynamicResource AccentGradient}" IsVisible="False"/>
+                        <ContentPresenter Content="{TemplateBinding Content}" Foreground="{TemplateBinding Foreground}" Margin="14,0,10,0" VerticalContentAlignment="Center" HorizontalContentAlignment="Stretch"/>
+                    </Panel>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+        <Style Selector="RadioButton.nav:pointerover">
+            <Setter Property="Foreground" Value="{StaticResource Texte}"/>
+            <Setter Property="Background" Value="#141B2D"/>
+        </Style>
+        <Style Selector="RadioButton.nav:checked">
+            <Setter Property="Foreground" Value="{StaticResource Texte}"/>
+            <Setter Property="Background" Value="{StaticResource Panneau2}"/>
+        </Style>
+        <Style Selector="RadioButton.nav:checked /template/ Border#barre">
+            <Setter Property="IsVisible" Value="True"/>
+        </Style>
+
+        <!-- Puces de filtre -->
+        <Style Selector="RadioButton.puce">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Foreground" Value="{StaticResource Doux}"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="{StaticResource Trait}"/>
+            <Setter Property="FontWeight" Value="Medium"/>
+            <Setter Property="Height" Value="34"/>
+            <Setter Property="Margin" Value="0,0,8,0"/>
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <ContentPresenter Content="{TemplateBinding Content}" Foreground="{TemplateBinding Foreground}" Background="{TemplateBinding Background}"
+                                      BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="17" Padding="15,0"
+                                      VerticalContentAlignment="Center" HorizontalContentAlignment="Center"/>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+        <Style Selector="RadioButton.puce:pointerover">
+            <Setter Property="Foreground" Value="{StaticResource Texte}"/>
+            <Setter Property="BorderBrush" Value="#3A4675"/>
+        </Style>
+        <Style Selector="RadioButton.puce:checked">
+            <Setter Property="Foreground" Value="{StaticResource Encre}"/>
+            <Setter Property="Background" Value="{StaticResource Texte}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource Texte}"/>
+        </Style>
+
+        <!-- Pastilles de couleur d'accent -->
+        <Style Selector="RadioButton.teinte">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Width" Value="46"/>
+            <Setter Property="Height" Value="46"/>
+            <Setter Property="Margin" Value="0,0,10,0"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="2" CornerRadius="23" Padding="4">
+                        <Border Background="{TemplateBinding Background}" CornerRadius="17"/>
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+        <Style Selector="RadioButton.teinte:pointerover">
+            <Setter Property="BorderBrush" Value="{StaticResource Faible}"/>
+        </Style>
+        <Style Selector="RadioButton.teinte:checked">
+            <Setter Property="BorderBrush" Value="{StaticResource Texte}"/>
+        </Style>
+
+        <Style Selector="ProgressBar">
+            <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
+            <Setter Property="Background" Value="{StaticResource Trait}"/>
+            <Setter Property="MinHeight" Value="5"/>
+            <Setter Property="Height" Value="5"/>
+            <Setter Property="CornerRadius" Value="3"/>
+        </Style>
+
+        <Style Selector="TextBox.recherche">
+            <Setter Property="Background" Value="{StaticResource Panneau}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource Trait}"/>
+            <Setter Property="CornerRadius" Value="11"/>
+            <Setter Property="Height" Value="40"/>
+            <Setter Property="Padding" Value="12,0"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="FontFamily" Value="{StaticResource Corps}"/>
+        </Style>
+
+        <Style Selector="ToggleSwitch">
+            <Setter Property="OnContent" Value=""/>
+            <Setter Property="OffContent" Value=""/>
+            <Setter Property="MinWidth" Value="0"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+    </Application.Styles>
+</Application>

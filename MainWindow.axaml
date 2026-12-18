@@ -1,0 +1,626 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="using:Pilotis"
+        x:Class="Pilotis.MainWindow"
+        Title="Pilotis" Width="1300" Height="790" MinWidth="1100" MinHeight="600"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource Nuit}"
+        Icon="avares://Pilotis/Assets/pilotis.ico">
+    <Panel>
+        <Border Background="{DynamicResource Halo}" IsHitTestVisible="False"/>
+
+        <Grid ColumnDefinitions="236,*" RowDefinitions="*,Auto">
+
+            <!-- ═════════ Menu latéral ═════════ -->
+            <Border Grid.RowSpan="2" Background="{StaticResource Coque}" BorderBrush="{StaticResource Trait}" BorderThickness="0,0,1,0">
+                <DockPanel Margin="16,24,16,18">
+                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="10,0,0,30">
+                        <Border Width="34" Height="34" CornerRadius="10" Background="{DynamicResource AccentGradient}">
+                            <PathIcon Data="{StaticResource IcoCompteur}" Width="20" Height="20" Foreground="{StaticResource Encre}"/>
+                        </Border>
+                        <TextBlock Text="Pilotis" FontFamily="{StaticResource Titre}" FontSize="25" FontWeight="Bold" VerticalAlignment="Center" Margin="12,0,0,2"/>
+                    </StackPanel>
+
+                    <Border DockPanel.Dock="Bottom" Classes="carte" Padding="14,12" CornerRadius="13">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal">
+                                <PathIcon Data="{StaticResource IcoTour}" Width="16" Height="16" Foreground="{StaticResource Doux}"/>
+                                <TextBlock x:Name="MiniPc" Text="Mon PC" FontWeight="SemiBold" Margin="8,0,0,0" TextTrimming="CharacterEllipsis" MaxWidth="150"/>
+                            </StackPanel>
+                            <TextBlock x:Name="MiniWindows" Classes="petit" Text="" Margin="0,5,0,0" TextTrimming="CharacterEllipsis"/>
+                            <TextBlock x:Name="MiniMode" Classes="petit" Text="Démonstration : rien n'est installé" Foreground="{DynamicResource AccentBrush}" Margin="0,6,0,0" TextWrapping="Wrap" IsVisible="False"/>
+                        </StackPanel>
+                    </Border>
+
+                    <StackPanel>
+                        <RadioButton x:Name="NavAccueil" Classes="nav" GroupName="nav" IsChecked="True" Click="Nav_Click">
+                            <StackPanel Orientation="Horizontal">
+                                <PathIcon Data="{StaticResource IcoAccueil}" Width="19" Height="19" Foreground="{Binding $parent[RadioButton].Foreground}"/>
+                                <TextBlock Text="Tableau de bord" Margin="13,0,0,1" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </RadioButton>
+                        <RadioButton x:Name="NavPilotes" Classes="nav" GroupName="nav" Click="Nav_Click">
+                            <Grid ColumnDefinitions="Auto,*,Auto">
+                                <PathIcon Data="{StaticResource IcoPuce}" Width="19" Height="19" Foreground="{Binding $parent[RadioButton].Foreground}"/>
+                                <TextBlock Grid.Column="1" Text="Pilotes" Margin="13,0,0,1" VerticalAlignment="Center"/>
+                                <Border x:Name="NavBadge" Grid.Column="2" Background="{DynamicResource AccentGradient}" CornerRadius="10" MinWidth="22" Height="20" Padding="6,0" VerticalAlignment="Center" IsVisible="False">
+                                    <TextBlock x:Name="NavBadgeTexte" Text="0" FontSize="12.5" FontWeight="Bold" Foreground="{StaticResource Encre}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                            </Grid>
+                        </RadioButton>
+                        <RadioButton x:Name="NavSauvegardes" Classes="nav" GroupName="nav" Click="Nav_Click">
+                            <StackPanel Orientation="Horizontal">
+                                <PathIcon Data="{StaticResource IcoArchive}" Width="19" Height="19" Foreground="{Binding $parent[RadioButton].Foreground}"/>
+                                <TextBlock Text="Sauvegardes" Margin="13,0,0,1" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </RadioButton>
+                        <RadioButton x:Name="NavOutils" Classes="nav" GroupName="nav" Click="Nav_Click">
+                            <StackPanel Orientation="Horizontal">
+                                <PathIcon Data="{StaticResource IcoOutils}" Width="19" Height="19" Foreground="{Binding $parent[RadioButton].Foreground}"/>
+                                <TextBlock Text="Outils" Margin="13,0,0,1" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </RadioButton>
+                        <RadioButton x:Name="NavReglages" Classes="nav" GroupName="nav" Click="Nav_Click">
+                            <StackPanel Orientation="Horizontal">
+                                <PathIcon Data="{StaticResource IcoReglages}" Width="19" Height="19" Foreground="{Binding $parent[RadioButton].Foreground}"/>
+                                <TextBlock Text="Réglages" Margin="13,0,0,1" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </RadioButton>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <!-- ═════════ Pages ═════════ -->
+            <Panel Grid.Column="1" Margin="38,30,38,0">
+
+                <!-- Tableau de bord -->
+                <Grid x:Name="PageAccueil" RowDefinitions="Auto,*">
+                    <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,22">
+                        <StackPanel>
+                            <TextBlock Classes="h1" Text="Tableau de bord"/>
+                            <TextBlock x:Name="AccueilSousTitre" Classes="doux" Text="Aucune analyse pour l'instant" Margin="0,2,0,0"/>
+                        </StackPanel>
+                        <Button x:Name="BoutonReanalyser" Grid.Column="1" Classes="second" VerticalAlignment="Center" Click="Analyser_Click">
+                            <StackPanel Orientation="Horizontal">
+                                <PathIcon Data="{StaticResource IcoActualiser}" Width="16" Height="16" Foreground="{Binding $parent[Button].Foreground}"/>
+                                <TextBlock Text="Analyser" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+
+                    <ScrollViewer Grid.Row="1" Margin="0,0,-16,0" Padding="0,0,16,0">
+                    <StackPanel>
+                    <Border Classes="carte" Padding="28,20,32,14">
+                        <Grid ColumnDefinitions="Auto,*">
+                            <Panel Width="250" Height="222">
+                                <local:Cadran x:Name="Jauge"/>
+                                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,14,0,0">
+                                    <TextBlock x:Name="JaugeNombre" Text="–" FontFamily="{StaticResource Titre}" FontSize="76" FontWeight="Bold" HorizontalAlignment="Center" LineHeight="76"/>
+                                    <TextBlock x:Name="JaugeLegende" Classes="doux" Text="pas encore analysé" FontSize="13.5" TextAlignment="Center" TextWrapping="Wrap" MaxWidth="124" HorizontalAlignment="Center"/>
+                                </StackPanel>
+                            </Panel>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="38,0,0,0">
+                                <TextBlock x:Name="HeroTitre" Text="Prêt à analyser ton PC" FontFamily="{StaticResource Titre}" FontSize="38" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                <TextBlock x:Name="HeroTexte" Classes="doux" FontSize="15" TextWrapping="Wrap" MaxWidth="520" HorizontalAlignment="Left" Margin="0,8,0,0" LineHeight="22"
+                                           Text="Pilotis lit tes composants, puis cherche les pilotes officiels chez Microsoft, NVIDIA et AMD."/>
+                                <StackPanel Orientation="Horizontal" Margin="0,22,0,0">
+                                    <Button x:Name="HeroAnalyser" Classes="primaire" Margin="0,0,12,0" Click="Analyser_Click">
+                                        <StackPanel Orientation="Horizontal">
+                                            <PathIcon Data="{StaticResource IcoRadar}" Width="18" Height="18" Foreground="{Binding $parent[Button].Foreground}"/>
+                                            <TextBlock Text="Analyser mon PC" Margin="9,0,0,0" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Button>
+                                    <Button x:Name="HeroInstaller" Classes="primaire" Margin="0,0,12,0" IsVisible="False" Click="ToutMettreAJour_Click">
+                                        <StackPanel Orientation="Horizontal">
+                                            <PathIcon Data="{StaticResource IcoTelecharger}" Width="18" Height="18" Foreground="{Binding $parent[Button].Foreground}"/>
+                                            <TextBlock x:Name="HeroInstallerTexte" Text="Tout mettre à jour" Margin="9,0,0,0" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Button>
+                                    <Button x:Name="HeroVoir" Classes="second" Height="44" Content="Voir les pilotes" IsVisible="False" Click="VoirPilotes_Click"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <ItemsControl x:Name="Tuiles" Margin="-6,12,-6,0">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid Columns="4"/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Classes="carte" Margin="6" Padding="14,13" CornerRadius="14">
+                                    <Grid ColumnDefinitions="Auto,*">
+                                        <Border Classes="tuile" Background="{Binding Fond}">
+                                            <PathIcon Data="{Binding Icon}" Width="20" Height="20" Foreground="{Binding Brush}"/>
+                                        </Border>
+                                        <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                            <TextBlock Classes="petit" Text="{Binding Summary}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <Grid ColumnDefinitions="*,*" Margin="0,6,0,16">
+                        <Border Classes="carte" Margin="0,6,7,0" Padding="20,16">
+                            <DockPanel>
+                                <TextBlock DockPanel.Dock="Top" Classes="h2" Text="Ta machine" Margin="0,0,0,12"/>
+                                <Grid ColumnDefinitions="108,*" RowDefinitions="Auto,Auto,Auto,Auto" VerticalAlignment="Top">
+                                    <TextBlock Classes="doux" Text="PC" Margin="0,0,0,9"/>
+                                    <TextBlock x:Name="InfoPc" Grid.Column="1" Text="…" TextTrimming="CharacterEllipsis" Margin="0,0,0,9"/>
+                                    <TextBlock Classes="doux" Grid.Row="1" Text="Système" Margin="0,0,0,9"/>
+                                    <TextBlock x:Name="InfoWindows" Grid.Row="1" Grid.Column="1" Text="…" TextTrimming="CharacterEllipsis" Margin="0,0,0,9"/>
+                                    <TextBlock Classes="doux" Grid.Row="2" Text="Processeur" Margin="0,0,0,9"/>
+                                    <TextBlock x:Name="InfoCpu" Grid.Row="2" Grid.Column="1" Text="…" TextTrimming="CharacterEllipsis" Margin="0,0,0,9"/>
+                                    <TextBlock Classes="doux" Grid.Row="3" Text="Carte graphique"/>
+                                    <TextBlock x:Name="InfoGpu" Grid.Row="3" Grid.Column="1" Text="…" TextTrimming="CharacterEllipsis"/>
+                                </Grid>
+                            </DockPanel>
+                        </Border>
+                        <Border Grid.Column="1" Classes="carte" Margin="7,6,0,0" Padding="20,16">
+                            <DockPanel>
+                                <TextBlock DockPanel.Dock="Top" Classes="h2" Text="Dernières installations" Margin="0,0,0,12"/>
+                                <Panel>
+                                    <TextBlock x:Name="AccueilHistoVide" Classes="doux" Text="Rien d'installé avec Pilotis pour l'instant." TextWrapping="Wrap"/>
+                                    <ItemsControl x:Name="AccueilHisto">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,0,0,9">
+                                                    <Ellipse Width="8" Height="8" Fill="{Binding Brush}" VerticalAlignment="Center"/>
+                                                    <TextBlock Grid.Column="1" Text="{Binding Name}" Margin="10,0,10,0" TextTrimming="CharacterEllipsis"/>
+                                                    <TextBlock Grid.Column="2" Classes="doux" Text="{Binding To}"/>
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </Panel>
+                            </DockPanel>
+                        </Border>
+                    </Grid>
+                    </StackPanel>
+                    </ScrollViewer>
+                </Grid>
+
+                <!-- Pilotes -->
+                <Grid x:Name="PagePilotes" RowDefinitions="Auto,Auto,*,Auto" IsVisible="False">
+                    <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,18">
+                        <StackPanel>
+                            <TextBlock Classes="h1" Text="Pilotes"/>
+                            <TextBlock x:Name="PilotesSousTitre" Classes="doux" Text="" Margin="0,2,0,0"/>
+                        </StackPanel>
+                        <TextBox x:Name="Recherche" Grid.Column="1" Classes="recherche" Width="290" Watermark="Chercher un composant" VerticalAlignment="Center">
+                            <TextBox.InnerLeftContent>
+                                <PathIcon Data="{StaticResource IcoLoupe}" Width="16" Height="16" Foreground="{StaticResource Faible}" Margin="12,0,0,0"/>
+                            </TextBox.InnerLeftContent>
+                        </TextBox>
+                    </Grid>
+
+                    <Grid Grid.Row="1" ColumnDefinitions="*,Auto" Margin="0,0,0,10">
+                        <StackPanel Orientation="Horizontal">
+                            <RadioButton x:Name="PuceTous" Classes="puce" GroupName="filtre" Content="Tous" IsChecked="True" Click="Filtre_Click"/>
+                            <RadioButton x:Name="PuceAFaire" Classes="puce" GroupName="filtre" Content="À mettre à jour" Click="Filtre_Click"/>
+                            <RadioButton x:Name="PuceProblemes" Classes="puce" GroupName="filtre" Content="Problèmes" Click="Filtre_Click"/>
+                            <RadioButton x:Name="PuceIgnores" Classes="puce" GroupName="filtre" Content="Ignorés" Click="Filtre_Click"/>
+                        </StackPanel>
+                        <CheckBox x:Name="CaseTout" Grid.Column="1" Content="Tout cocher" Click="Tout_Click" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                    </Grid>
+
+                    <Panel Grid.Row="2">
+                        <ScrollViewer x:Name="DefilementPilotes" Margin="0,0,-14,0" Padding="0,0,14,0">
+                            <ItemsControl x:Name="ListePilotes" Margin="0,0,0,6">
+                                <ItemsControl.DataTemplates>
+                                    <DataTemplate DataType="local:GroupHeader">
+                                        <StackPanel Orientation="Horizontal" Margin="4,16,0,8">
+                                            <TextBlock Text="{Binding Title}" FontFamily="{StaticResource Titre}" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource Doux}"/>
+                                            <TextBlock Text="{Binding Count}" FontSize="13" Foreground="{StaticResource Faible}" Margin="9,0,0,1" VerticalAlignment="Bottom"/>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                    <DataTemplate DataType="local:DriverItem">
+                                        <Border Classes="carte" CornerRadius="13" Margin="0,0,0,7" Padding="12,11,8,11">
+                                            <Grid ColumnDefinitions="34,52,*,220,120,170,38">
+                                                <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay}" IsVisible="{Binding CanSelect}" VerticalAlignment="Center" MinWidth="0" Margin="4,0,0,0"/>
+                                                <Border Grid.Column="1" Classes="tuile" Background="{Binding StateFond}" HorizontalAlignment="Left">
+                                                    <PathIcon Data="{Binding Icon}" Width="20" Height="20" Foreground="{Binding StateBrush}"/>
+                                                </Border>
+                                                <StackPanel Grid.Column="2" VerticalAlignment="Center" Margin="2,0,16,0">
+                                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="14.5" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Name}"/>
+                                                    <TextBlock Classes="petit" Text="{Binding SubLine}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
+                                                </StackPanel>
+                                                <StackPanel Grid.Column="3" VerticalAlignment="Center">
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <TextBlock Text="{Binding CurrentVersion}" Foreground="{StaticResource Doux}"/>
+                                                        <PathIcon Data="{StaticResource IcoFleche}" Width="13" Height="13" Margin="8,1,8,0" Foreground="{StaticResource Faible}" IsVisible="{Binding HasNew}"/>
+                                                        <TextBlock Text="{Binding NewVersion}" FontWeight="SemiBold" IsVisible="{Binding HasNew}"/>
+                                                    </StackPanel>
+                                                    <Panel Margin="0,2,0,0">
+                                                        <TextBlock Classes="petit" Text="{Binding CurrentDate}" IsVisible="{Binding !HasNew}"/>
+                                                        <TextBlock Classes="petit" Text="{Binding NewDate}" IsVisible="{Binding HasNew}"/>
+                                                    </Panel>
+                                                </StackPanel>
+                                                <TextBlock Grid.Column="4" Classes="petit" Text="{Binding SourceLine}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                                <StackPanel Grid.Column="5" VerticalAlignment="Center" HorizontalAlignment="Left">
+                                                    <Border Background="{Binding StateFond}" CornerRadius="12" Height="25" Padding="11,0" HorizontalAlignment="Left" ToolTip.Tip="{Binding StateText}">
+                                                        <TextBlock Text="{Binding Badge}" Foreground="{Binding StateBrush}" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center" MaxWidth="142" TextTrimming="CharacterEllipsis"/>
+                                                    </Border>
+                                                    <ProgressBar Margin="2,7,0,0" Width="130" MinWidth="0" HorizontalAlignment="Left" Minimum="0" Maximum="100" Value="{Binding Progress}" IsIndeterminate="{Binding IsIndeterminate}" IsVisible="{Binding IsBusy}"/>
+                                                </StackPanel>
+                                                <Button Grid.Column="6" Classes="icone" VerticalAlignment="Center" ToolTip.Tip="Plus d'actions">
+                                                    <PathIcon Data="{StaticResource IcoPoints}" Width="18" Height="18" Foreground="{Binding $parent[Button].Foreground}"/>
+                                                    <Button.Flyout>
+                                                        <MenuFlyout Placement="BottomEdgeAlignedRight">
+                                                            <MenuItem Header="Détails du pilote" Click="Details_Click"/>
+                                                            <MenuItem Header="Redémarrer ce composant" Click="Reparer_Click" IsVisible="{Binding IsProblem}"/>
+                                                            <MenuItem Header="Le désinstaller pour que Windows le réinstalle" Click="Reinstaller_Click" IsVisible="{Binding IsProblem}"/>
+                                                            <MenuItem Header="{Binding IgnoreLabel}" Click="Ignorer_Click"/>
+                                                            <MenuItem Header="Copier l'identifiant matériel" Click="CopierId_Click"/>
+                                                        </MenuFlyout>
+                                                    </Button.Flyout>
+                                                </Button>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.DataTemplates>
+                            </ItemsControl>
+                        </ScrollViewer>
+                        <StackPanel x:Name="PilotesVide" VerticalAlignment="Center" HorizontalAlignment="Center" IsVisible="False">
+                            <PathIcon x:Name="PilotesVideIcone" Data="{StaticResource IcoOk}" Width="46" Height="46" Foreground="{StaticResource Faible}"/>
+                            <TextBlock x:Name="PilotesVideTexte" Classes="doux" FontSize="16" Text="" Margin="0,14,0,0" TextAlignment="Center" TextWrapping="Wrap" MaxWidth="420"/>
+                        </StackPanel>
+                    </Panel>
+
+                    <Border Grid.Row="3" Classes="carte" Padding="20,12,12,12" Margin="0,8,0,14">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock x:Name="SelectionTexte" Classes="doux" Text="Aucun pilote sélectionné" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                            <Button x:Name="BoutonInstaller" Grid.Column="1" Classes="primaire" MinWidth="200" IsEnabled="False" Click="Installer_Click">
+                                <StackPanel Orientation="Horizontal">
+                                    <PathIcon Data="{StaticResource IcoTelecharger}" Width="18" Height="18" Foreground="{Binding $parent[Button].Foreground}"/>
+                                    <TextBlock x:Name="BoutonInstallerTexte" Text="Mettre à jour" Margin="9,0,0,0" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+                        </Grid>
+                    </Border>
+                </Grid>
+
+                <!-- Sauvegardes -->
+                <Grid x:Name="PageSauvegardes" RowDefinitions="Auto,Auto,*" IsVisible="False">
+                    <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,18">
+                        <StackPanel>
+                            <TextBlock Classes="h1" Text="Sauvegardes"/>
+                            <TextBlock Classes="doux" Text="Une copie de tes pilotes actuels, à réinstaller en un clic si une mise à jour se passe mal." Margin="0,2,0,0" TextWrapping="Wrap"/>
+                        </StackPanel>
+                        <Button x:Name="BoutonSauvegarder" Grid.Column="1" Classes="primaire" VerticalAlignment="Center" Margin="20,0,0,0" Click="Sauvegarder_Click">
+                            <StackPanel Orientation="Horizontal">
+                                <PathIcon Data="{StaticResource IcoArchive}" Width="18" Height="18" Foreground="{Binding $parent[Button].Foreground}"/>
+                                <TextBlock Text="Sauvegarder mes pilotes" Margin="9,0,0,0" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+                    <Panel Grid.Row="2">
+                        <ScrollViewer Margin="0,0,-14,0" Padding="0,0,14,0">
+                            <ItemsControl x:Name="ListeSauvegardes" Margin="0,0,0,14">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Classes="carte" CornerRadius="14" Margin="0,0,0,8" Padding="16,14,14,14">
+                                            <Grid ColumnDefinitions="Auto,*,Auto">
+                                                <Border Classes="tuile">
+                                                    <PathIcon Data="{StaticResource IcoArchive}" Width="20" Height="20" Foreground="{StaticResource Doux}"/>
+                                                </Border>
+                                                <StackPanel Grid.Column="1" Margin="14,0,0,0" VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="15"/>
+                                                    <TextBlock Classes="petit" Text="{Binding Detail}" Margin="0,2,0,0"/>
+                                                </StackPanel>
+                                                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                                                    <Button Classes="second" Content="Restaurer" Margin="0,0,8,0" Click="Restaurer_Click"/>
+                                                    <Button Classes="second" Content="Ouvrir le dossier" Margin="0,0,8,0" Click="OuvrirSauvegarde_Click"/>
+                                                    <Button Classes="second danger" Content="Supprimer" Click="SupprimerSauvegarde_Click"/>
+                                                </StackPanel>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                        <StackPanel x:Name="SauvegardesVide" VerticalAlignment="Center" HorizontalAlignment="Center" IsVisible="False">
+                            <PathIcon Data="{StaticResource IcoArchive}" Width="46" Height="46" Foreground="{StaticResource Faible}"/>
+                            <TextBlock Classes="doux" FontSize="16" Margin="0,14,0,0" TextAlignment="Center" TextWrapping="Wrap" MaxWidth="420"
+                                       Text="Aucune sauvegarde pour l'instant. Fais-en une avant ta première mise à jour."/>
+                        </StackPanel>
+                    </Panel>
+                </Grid>
+
+                <!-- Outils -->
+                <Grid x:Name="PageOutils" RowDefinitions="Auto,*" IsVisible="False">
+                    <StackPanel Margin="0,0,0,18">
+                        <TextBlock Classes="h1" Text="Outils"/>
+                        <TextBlock Classes="doux" Text="Entretien des pilotes et raccourcis vers les réglages de Windows." Margin="0,2,0,0"/>
+                    </StackPanel>
+                    <ScrollViewer Grid.Row="1" Margin="0,0,-16,0" Padding="0,0,16,0">
+                    <StackPanel>
+                    <UniformGrid Columns="3" Margin="-6,0,-6,0">
+                        <Border Classes="carte" Margin="6" Padding="18,16">
+                            <DockPanel>
+                                <Button DockPanel.Dock="Bottom" Classes="second" Content="Nettoyer" HorizontalAlignment="Left" Margin="0,14,0,0" Click="Nettoyer_Click"/>
+                                <StackPanel>
+                                    <Border Classes="tuile" Background="{DynamicResource AccentFond}" HorizontalAlignment="Left">
+                                        <PathIcon Data="{StaticResource IcoBalai}" Width="20" Height="20" Foreground="{DynamicResource AccentBrush}"/>
+                                    </Border>
+                                    <TextBlock Classes="h3" Text="Nettoyer les anciens pilotes" Margin="0,12,0,4"/>
+                                    <TextBlock Classes="petit" TextWrapping="Wrap" Text="Supprime les vieilles versions que Windows garde en double et qui ne servent plus. Peut libérer plusieurs Go."/>
+                                </StackPanel>
+                            </DockPanel>
+                        </Border>
+                        <Border Classes="carte" Margin="6" Padding="18,16">
+                            <DockPanel>
+                                <Button DockPanel.Dock="Bottom" Classes="second" Content="Créer le point" HorizontalAlignment="Left" Margin="0,14,0,0" Click="PointRestauration_Click"/>
+                                <StackPanel>
+                                    <Border Classes="tuile" HorizontalAlignment="Left">
+                                        <PathIcon Data="{StaticResource IcoBouclier}" Width="20" Height="20" Foreground="{StaticResource Doux}"/>
+                                    </Border>
+                                    <TextBlock Classes="h3" Text="Point de restauration" Margin="0,12,0,4"/>
+                                    <TextBlock Classes="petit" TextWrapping="Wrap" Text="Enregistre l'état actuel de Windows pour pouvoir revenir en arrière."/>
+                                </StackPanel>
+                            </DockPanel>
+                        </Border>
+                        <Border Classes="carte" Margin="6" Padding="18,16">
+                            <DockPanel>
+                                <Button DockPanel.Dock="Bottom" Classes="second" Content="Exporter" HorizontalAlignment="Left" Margin="0,14,0,0" Click="Exporter_Click"/>
+                                <StackPanel>
+                                    <Border Classes="tuile" HorizontalAlignment="Left">
+                                        <PathIcon Data="{StaticResource IcoExporter}" Width="20" Height="20" Foreground="{StaticResource Doux}"/>
+                                    </Border>
+                                    <TextBlock Classes="h3" Text="Exporter la liste" Margin="0,12,0,4"/>
+                                    <TextBlock Classes="petit" TextWrapping="Wrap" Text="Un fichier lisible dans Excel avec chaque composant, sa version et son état."/>
+                                </StackPanel>
+                            </DockPanel>
+                        </Border>
+                        <Border Classes="carte" Margin="6" Padding="18,16">
+                            <DockPanel>
+                                <Button DockPanel.Dock="Bottom" Classes="second" Content="Ouvrir" HorizontalAlignment="Left" Margin="0,14,0,0" Tag="devmgmt.msc" Click="Raccourci_Click"/>
+                                <StackPanel>
+                                    <Border Classes="tuile" HorizontalAlignment="Left">
+                                        <PathIcon Data="{StaticResource IcoAppareils}" Width="20" Height="20" Foreground="{StaticResource Doux}"/>
+                                    </Border>
+                                    <TextBlock Classes="h3" Text="Gestionnaire de périphériques" Margin="0,12,0,4"/>
+                                    <TextBlock Classes="petit" TextWrapping="Wrap" Text="Pour revenir à la version précédente d'un pilote ou désactiver un composant."/>
+                                </StackPanel>
+                            </DockPanel>
+                        </Border>
+                        <Border Classes="carte" Margin="6" Padding="18,16">
+                            <DockPanel>
+                                <Button DockPanel.Dock="Bottom" Classes="second" Content="Ouvrir" HorizontalAlignment="Left" Margin="0,14,0,0" Tag="ms-settings:windowsupdate" Click="Raccourci_Click"/>
+                                <StackPanel>
+                                    <Border Classes="tuile" HorizontalAlignment="Left">
+                                        <PathIcon Data="{StaticResource IcoMaj}" Width="20" Height="20" Foreground="{StaticResource Doux}"/>
+                                    </Border>
+                                    <TextBlock Classes="h3" Text="Windows Update" Margin="0,12,0,4"/>
+                                    <TextBlock Classes="petit" TextWrapping="Wrap" Text="Les mises à jour de Windows lui-même, à garder à jour aussi."/>
+                                </StackPanel>
+                            </DockPanel>
+                        </Border>
+                        <Border Classes="carte" Margin="6" Padding="18,16">
+                            <DockPanel>
+                                <Button DockPanel.Dock="Bottom" Classes="second" Content="Ouvrir" HorizontalAlignment="Left" Margin="0,14,0,0" Tag="rstrui.exe" Click="Raccourci_Click"/>
+                                <StackPanel>
+                                    <Border Classes="tuile" HorizontalAlignment="Left">
+                                        <PathIcon Data="{StaticResource IcoRestaurer}" Width="20" Height="20" Foreground="{StaticResource Doux}"/>
+                                    </Border>
+                                    <TextBlock Classes="h3" Text="Restauration du système" Margin="0,12,0,4"/>
+                                    <TextBlock Classes="petit" TextWrapping="Wrap" Text="Revenir à un point de restauration si le PC se comporte mal après une installation."/>
+                                </StackPanel>
+                            </DockPanel>
+                        </Border>
+                    </UniformGrid>
+                    <Border Classes="carte" Margin="0,8,0,16" Padding="20,16,8,12" MinHeight="120">
+                        <DockPanel>
+                            <TextBlock DockPanel.Dock="Top" Classes="h2" Text="Historique des installations" Margin="0,0,0,10"/>
+                            <Panel>
+                                <TextBlock x:Name="HistoVide" Classes="doux" Text="Les pilotes installés avec Pilotis apparaîtront ici."/>
+                                <ScrollViewer Padding="0,0,12,0" MaxHeight="300">
+                                    <ItemsControl x:Name="ListeHisto">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Grid ColumnDefinitions="120,*,230,90" Margin="0,0,0,9">
+                                                    <TextBlock Classes="doux" Text="{Binding WhenText}"/>
+                                                    <TextBlock Grid.Column="1" Text="{Binding Name}" TextTrimming="CharacterEllipsis" Margin="0,0,12,0"/>
+                                                    <TextBlock Grid.Column="2" Classes="doux" Text="{Binding Versions}" TextTrimming="CharacterEllipsis"/>
+                                                    <TextBlock Grid.Column="3" Text="{Binding Result}" Foreground="{Binding Brush}" FontWeight="SemiBold" ToolTip.Tip="{Binding Note}"/>
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </ScrollViewer>
+                            </Panel>
+                        </DockPanel>
+                    </Border>
+                    </StackPanel>
+                    </ScrollViewer>
+                </Grid>
+
+                <!-- Réglages -->
+                <Grid x:Name="PageReglages" RowDefinitions="Auto,*" IsVisible="False">
+                    <TextBlock Classes="h1" Text="Réglages" Margin="0,0,0,18"/>
+                    <ScrollViewer Grid.Row="1" Margin="0,0,-14,0" Padding="0,0,14,0">
+                        <StackPanel Margin="0,0,0,14" MaxWidth="860" HorizontalAlignment="Left">
+                            <Border Classes="carte" Padding="22,8,18,8" Margin="0,0,0,12">
+                                <StackPanel>
+                                    <TextBlock Classes="h2" Text="Automatique" Margin="0,10,0,6"/>
+                                    <Grid ColumnDefinitions="*,Auto" Margin="0,8">
+                                        <StackPanel>
+                                            <TextBlock Classes="h3" Text="Mettre à jour les pilotes automatiquement"/>
+                                            <TextBlock Classes="petit" Text="Une fois par semaine, quelques minutes après l'ouverture de ta session, Pilotis analyse et installe les nouveaux pilotes tout seul." TextWrapping="Wrap"/>
+                                        </StackPanel>
+                                        <ToggleSwitch x:Name="OptAutoPilotes" Grid.Column="1" Click="AutoPilotes_Click"/>
+                                    </Grid>
+                                    <Grid ColumnDefinitions="*,Auto" Margin="0,8">
+                                        <StackPanel>
+                                            <TextBlock Classes="h3" Text="Inclure la carte graphique"/>
+                                            <TextBlock Classes="petit" Text="Désactivé : le pilote graphique reste manuel, parce que l'écran clignote pendant son installation et que ça peut tomber en pleine partie." TextWrapping="Wrap"/>
+                                        </StackPanel>
+                                        <ToggleSwitch x:Name="OptAutoGpu" Grid.Column="1" Click="Reglage_Click"/>
+                                    </Grid>
+                                    <Grid ColumnDefinitions="*,Auto" Margin="0,8">
+                                        <StackPanel>
+                                            <TextBlock Classes="h3" Text="Mettre à jour Pilotis automatiquement"/>
+                                            <TextBlock Classes="petit" Text="À l'ouverture, Pilotis installe sa nouvelle version s'il y en a une, sans rien à retélécharger." TextWrapping="Wrap"/>
+                                        </StackPanel>
+                                        <ToggleSwitch x:Name="OptAutoApp" Grid.Column="1" Click="Reglage_Click"/>
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Classes="carte" Padding="22,8,18,8" Margin="0,0,0,12">
+                                <StackPanel>
+                                    <TextBlock Classes="h2" Text="Analyse" Margin="0,10,0,6"/>
+                                    <Grid ColumnDefinitions="*,Auto" Margin="0,8">
+                                        <StackPanel>
+                                            <TextBlock Classes="h3" Text="Analyser à l'ouverture"/>
+                                            <TextBlock Classes="petit" Text="Pilotis cherche les mises à jour dès qu'il démarre." TextWrapping="Wrap"/>
+                                        </StackPanel>
+                                        <ToggleSwitch x:Name="OptDemarrage" Grid.Column="1" Click="Reglage_Click"/>
+                                    </Grid>
+                                    <Grid ColumnDefinitions="*,Auto" Margin="0,8">
+                                        <StackPanel>
+                                            <TextBlock Classes="h3" Text="Inclure les pilotes facultatifs"/>
+                                            <TextBlock Classes="petit" Text="Ceux que Windows range dans « Mises à jour facultatives ». Seuls les plus récents que le tien sont proposés." TextWrapping="Wrap"/>
+                                        </StackPanel>
+                                        <ToggleSwitch x:Name="OptFacultatifs" Grid.Column="1" Click="Reglage_Click"/>
+                                    </Grid>
+                                    <Grid ColumnDefinitions="*,Auto" Margin="0,8">
+                                        <StackPanel>
+                                            <TextBlock Classes="h3" Text="Afficher les pilotes génériques de Windows"/>
+                                            <TextBlock Classes="petit" Text="Les pilotes de base fournis par Microsoft, mis à jour avec Windows." TextWrapping="Wrap"/>
+                                        </StackPanel>
+                                        <ToggleSwitch x:Name="OptGeneriques" Grid.Column="1" Click="Reglage_Click"/>
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Classes="carte" Padding="22,8,18,8" Margin="0,0,0,12">
+                                <StackPanel>
+                                    <TextBlock Classes="h2" Text="Installation" Margin="0,10,0,6"/>
+                                    <Grid ColumnDefinitions="*,Auto" Margin="0,8">
+                                        <StackPanel>
+                                            <TextBlock Classes="h3" Text="Créer un point de restauration avant d'installer"/>
+                                            <TextBlock Classes="petit" Text="Recommandé : c'est ce qui permet de revenir en arrière." TextWrapping="Wrap"/>
+                                        </StackPanel>
+                                        <ToggleSwitch x:Name="OptRestauration" Grid.Column="1" Click="Reglage_Click"/>
+                                    </Grid>
+                                    <Grid ColumnDefinitions="*,Auto" Margin="0,8">
+                                        <StackPanel>
+                                            <TextBlock Classes="h3" Text="Pilote NVIDIA Studio"/>
+                                            <TextBlock Classes="petit" Text="Pour le montage et la création. Désactivé : le pilote Game Ready, pensé pour les jeux." TextWrapping="Wrap"/>
+                                        </StackPanel>
+                                        <ToggleSwitch x:Name="OptStudio" Grid.Column="1" Click="Reglage_Click"/>
+                                    </Grid>
+                                    <Grid ColumnDefinitions="*,Auto" Margin="0,8">
+                                        <StackPanel>
+                                            <TextBlock Classes="h3" Text="Installation propre du pilote NVIDIA"/>
+                                            <TextBlock Classes="petit" Text="Remet à zéro les réglages du panneau NVIDIA pendant l'installation." TextWrapping="Wrap"/>
+                                        </StackPanel>
+                                        <ToggleSwitch x:Name="OptPropre" Grid.Column="1" Click="Reglage_Click"/>
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Classes="carte" Padding="22,8,18,16" Margin="0,0,0,12">
+                                <StackPanel>
+                                    <TextBlock Classes="h2" Text="Apparence" Margin="0,10,0,6"/>
+                                    <TextBlock Classes="petit" Text="Couleur d'accent" Margin="0,4,0,10"/>
+                                    <StackPanel Orientation="Horizontal">
+                                        <RadioButton x:Name="TeinteBraise" Classes="teinte" GroupName="teinte" Tag="braise" ToolTip.Tip="Braise" Click="Teinte_Click">
+                                            <RadioButton.Background>
+                                                <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%"><GradientStop Color="#FFB02E" Offset="0"/><GradientStop Color="#FF6A3D" Offset="1"/></LinearGradientBrush>
+                                            </RadioButton.Background>
+                                        </RadioButton>
+                                        <RadioButton x:Name="TeinteGlacier" Classes="teinte" GroupName="teinte" Tag="glacier" ToolTip.Tip="Glacier" Click="Teinte_Click">
+                                            <RadioButton.Background>
+                                                <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%"><GradientStop Color="#63D2FF" Offset="0"/><GradientStop Color="#4F7DFF" Offset="1"/></LinearGradientBrush>
+                                            </RadioButton.Background>
+                                        </RadioButton>
+                                        <RadioButton x:Name="TeinteLagon" Classes="teinte" GroupName="teinte" Tag="lagon" ToolTip.Tip="Lagon" Click="Teinte_Click">
+                                            <RadioButton.Background>
+                                                <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%"><GradientStop Color="#7CF29A" Offset="0"/><GradientStop Color="#16B8B0" Offset="1"/></LinearGradientBrush>
+                                            </RadioButton.Background>
+                                        </RadioButton>
+                                        <RadioButton x:Name="TeinteOrchidee" Classes="teinte" GroupName="teinte" Tag="orchidee" ToolTip.Tip="Orchidée" Click="Teinte_Click">
+                                            <RadioButton.Background>
+                                                <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%"><GradientStop Color="#C99BFF" Offset="0"/><GradientStop Color="#FF6FB1" Offset="1"/></LinearGradientBrush>
+                                            </RadioButton.Background>
+                                        </RadioButton>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Classes="carte" Padding="22,8,18,8" Margin="0,0,0,12">
+                                <StackPanel>
+                                    <TextBlock Classes="h2" Text="Pilotes ignorés" Margin="0,10,0,6"/>
+                                    <Grid ColumnDefinitions="*,Auto" Margin="0,8">
+                                        <TextBlock x:Name="IgnoresTexte" Classes="doux" Text="Aucun pilote ignoré." VerticalAlignment="Center" TextWrapping="Wrap"/>
+                                        <Button x:Name="BoutonRetablir" Grid.Column="1" Classes="second" Content="Tout rétablir" Click="RetablirIgnores_Click"/>
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Classes="carte" Padding="22,8,18,8">
+                                <StackPanel>
+                                    <TextBlock Classes="h2" Text="À propos" Margin="0,10,0,6"/>
+                                    <Grid ColumnDefinitions="*,Auto" Margin="0,8">
+                                        <StackPanel>
+                                            <TextBlock x:Name="VersionTexte" Classes="h3" Text="Pilotis"/>
+                                            <TextBlock Classes="petit" Text="Pilotes signés, pris sur le catalogue de Microsoft, sur nvidia.com et sur amd.com. Chaque action est notée dans un journal." TextWrapping="Wrap"/>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="16,0,0,0">
+                                            <Button x:Name="BoutonMajApp" Classes="second" Content="Chercher une mise à jour" Margin="0,0,8,0" Click="MajApp_Click"/>
+                                            <Button Classes="second" Content="Ouvrir le journal" Click="Journal_Click"/>
+                                        </StackPanel>
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Grid>
+            </Panel>
+
+            <!-- ═════════ Pied : redémarrage et activité ═════════ -->
+            <StackPanel Grid.Column="1" Grid.Row="1">
+                <Border x:Name="BandeauRedemarrage" Background="{StaticResource Panneau2}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="3,0,0,0" CornerRadius="10" Margin="38,0,38,10" Padding="16,9,9,9" IsVisible="False">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Text="Redémarre le PC pour terminer l'installation des pilotes." VerticalAlignment="Center" TextWrapping="Wrap"/>
+                        <Button Grid.Column="1" Classes="second" Click="Redemarrer_Click">
+                            <StackPanel Orientation="Horizontal">
+                                <PathIcon Data="{StaticResource IcoRedemarrer}" Width="16" Height="16" Foreground="{Binding $parent[Button].Foreground}"/>
+                                <TextBlock Text="Redémarrer maintenant" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+                </Border>
+                <Border BorderBrush="{StaticResource Trait}" BorderThickness="0,1,0,0" Padding="38,0" Height="46">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock x:Name="Statut" Classes="doux" Text="" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                        <ProgressBar x:Name="Avancement" Grid.Column="1" Width="240" MinWidth="0" Minimum="0" Maximum="100" VerticalAlignment="Center" Margin="20,0,0,0" IsVisible="False"/>
+                    </Grid>
+                </Border>
+            </StackPanel>
+        </Grid>
+
+        <!-- ═════════ Boîte de dialogue ═════════ -->
+        <Border x:Name="Voile" Background="#C2080B14" IsVisible="False">
+            <Border Classes="carte" Width="520" MaxHeight="560" VerticalAlignment="Center" HorizontalAlignment="Center" Padding="28,24,28,22" Background="#182038" BoxShadow="0 24 70 0 #99000000">
+                <DockPanel>
+                    <TextBlock x:Name="DialogueTitre" DockPanel.Dock="Top" Classes="h2" FontSize="24" Text="" TextWrapping="Wrap"/>
+                    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,22,0,0">
+                        <Button x:Name="DialogueNon" Classes="second" Height="44" Content="Annuler" Margin="0,0,10,0" Click="DialogueNon_Click"/>
+                        <Button x:Name="DialogueOui" Classes="primaire" Content="OK" Click="DialogueOui_Click"/>
+                    </StackPanel>
+                    <ScrollViewer Margin="0,12,0,0">
+                        <SelectableTextBlock x:Name="DialogueTexte" Foreground="{StaticResource Doux}" FontSize="14.5" LineHeight="21" TextWrapping="Wrap" Text=""/>
+                    </ScrollViewer>
+                </DockPanel>
+            </Border>
+        </Border>
+    </Panel>
+</Window>
